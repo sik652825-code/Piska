@@ -1,50 +1,32 @@
 import asyncio
 import logging
-from aiogram import Bot, Dispatcher, types
-from aiogram.filters import Command
+from aiogram import Bot
 
-# ------------------ КОНФИГУРАЦИЯ ------------------
-# ВАШ ТОКЕН
+# Ваш токен
 BOT_TOKEN = "8235277253:AAFZo5E7UHW6FaYb2YnNCmVDtAaCqGmQEkg"
 
-# ------------------ НАСТРОЙКА ЛОГОВ ------------------
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - Юз бота: %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+# Настраиваем логирование
+logging.basicConfig(level=logging.INFO)
 
-# ------------------ ИНИЦИАЛИЗАЦИЯ БОТА ------------------
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
-
-# ------------------ ОБРАБОТЧИК КОМАНДЫ /start ------------------
-@dp.message(Command("start"))
-async def start_command(message: types.Message):
-    # Игнорируем сообщения из групп
-    if message.chat.type in ["group", "supergroup"]:
-        return
-        
-    await message.answer(
-        "🚀 Бот работает! \n\n"
-        "Это простой тестовый бот. Чтобы посмотреть логи, зайдите в панель управления хостингом."
-    )
-    logger.info(f"Пользователь {message.from_user.id} нажал /start. Бот ответил.")
-
-# ------------------ ЗАПУСК БОТА ------------------
 async def main():
-    logger.info("🚀 Юз бота запущен и готов к работе!")
+    bot = Bot(token=BOT_TOKEN)
     
-    # Удаляем вебхук на всякий случай
-    await bot.delete_webhook(drop_pending_updates=True)
-    
-    # Запускаем прослушивание сообщений
-    await dp.start_polling(bot)
+    try:
+        # Получаем информацию о боте через Telegram API
+        me = await bot.get_me()
+        
+        # Выводим результат в логи
+        print("\n" + "="*40)
+        print(f"✅ Имя бота: {me.full_name}")
+        print(f"✅ Юзернейм (юз бота): @{me.username}")
+        print(f"✅ ID бота: {me.id}")
+        print("="*40 + "\n")
+        
+    except Exception as e:
+        print(f"❌ Ошибка при получении данных: {e}")
+    finally:
+        # Закрываем сессию
+        await bot.session.close()
 
 if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        logger.info("Бот остановлен.")
-    except Exception as e:
-        logger.error(f"Критическая ошибка: {e}")
+    asyncio.run(main())
